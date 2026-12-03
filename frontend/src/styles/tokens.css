@@ -1,0 +1,51 @@
+/**
+ * AgentCanva — Warm Claude-Like Light Palette
+ * Single source of truth for Phase 1 rebuild. Import from globals.css later.
+ *
+ * Do not map these to the old Apple-blue / n8n-dark tokens.
+ */
+
+:root {
+    /* Surfaces */
+    --ac-page: #faf9f5;
+    --ac-canvas: #f5f3ec;
+    --ac-canvas-dot: #ddd7c9;
+    --ac-surface: #f0eee6;
+    --ac-elevated: #ffffff;
+
+    /* Borders */
+    --ac-border: #e5e0d5;
+    --ac-border-hover: #d4cec1;
+    --ac-border-composer: #d8d3c8;
+
+    /* Ink */
+    --ac-ink: #1a1915;
+    --ac-muted: #6b675e;
+    --ac-muted-soft: #8c877b;
+
+    /* Brand accent (terracotta / clay) */
+    --ac-accent: #d97757;
+    --ac-accent-hover: #c46445;
+    --ac-accent-tint: #f7ebe6;
+
+    /* Status */
+    --ac-success: #2e7d5b;
+    --ac-success-tint: #eaf3ee;
+    --ac-danger: #b83a2d;
+
+    /* Typography */
+    --ac-font-display: 'Newsreader', 'Source Serif 4', Georgia, serif;
+    --ac-font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --ac-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    /* Geometry */
+    --ac-radius: 8px;
+    --ac-radius-composer: 16px;
+    --ac-border-width: 1px;
+
+    /* Elevation */
+    --ac-shadow-soft: 0 1px 3px rgba(26, 25, 21, 0.05);
+
+    /* Header glass */
+    --ac-header-bg: rgba(250, 249, 245, 0.85);
+}

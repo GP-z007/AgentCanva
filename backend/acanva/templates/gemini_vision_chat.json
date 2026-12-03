@@ -1,0 +1,94 @@
+{
+  "name": "Gemini Vision Chat",
+  "metadata": {
+    "name": "Gemini Vision Chat",
+    "description": "Simple Gemini chatbot that accepts images and files alongside messages.",
+    "features": [
+      "Gemini 2.5 Flash",
+      "Image & file attachments",
+      "Conversation history"
+    ]
+  },
+  "definition": {
+    "spur_type": "chatbot",
+    "test_inputs": [],
+    "nodes": [
+      {
+        "id": "input_node",
+        "title": "input_node",
+        "node_type": "InputNode",
+        "config": {
+          "enforce_schema": false,
+          "output_schema": {
+            "user_message": "string",
+            "session_id": "string",
+            "message_history": "List[Dict[str, str]]",
+            "attachments": "List[Dict[str, str]]"
+          },
+          "output_json_schema": "{\"type\": \"object\", \"properties\": {\"user_message\": {\"type\": \"string\"}, \"session_id\": {\"type\": \"string\"}, \"message_history\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"role\": {\"type\": \"string\"}, \"content\": {\"type\": \"string\"}}}}, \"attachments\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}, \"mime_type\": {\"type\": \"string\"}, \"data_url\": {\"type\": \"string\"}}}}}, \"required\": [\"user_message\", \"session_id\"]}"
+        },
+        "coordinates": {
+          "x": 40,
+          "y": 180
+        }
+      },
+      {
+        "id": "Assistant",
+        "title": "Assistant",
+        "node_type": "SingleLLMCallNode",
+        "config": {
+          "title": "Assistant",
+          "output_schema": {
+            "response": "string"
+          },
+          "output_json_schema": "{\"type\": \"object\", \"properties\": {\"response\": {\"type\": \"string\"}}, \"required\": [\"response\"]}",
+          "llm_info": {
+            "model": "gemini/gemini-2.5-flash",
+            "max_tokens": 8192,
+            "temperature": 0.4,
+            "top_p": 0.9
+          },
+          "system_message": "You are a helpful Gemini assistant. Use attached images or files when present. Be clear and concise. Respond with JSON field response only.",
+          "user_message": "{{input_node.user_message}}",
+          "few_shot_examples": null,
+          "message_history": "{{input_node.message_history}}",
+          "url_variables": {
+            "file": "input_node.file"
+          }
+        },
+        "coordinates": {
+          "x": 360,
+          "y": 160
+        }
+      },
+      {
+        "id": "output_node",
+        "title": "output_node",
+        "node_type": "OutputNode",
+        "config": {
+          "output_schema": {
+            "assistant_message": "string"
+          },
+          "output_json_schema": "{\"type\": \"object\", \"properties\": {\"assistant_message\": {\"type\": \"string\"}}, \"required\": [\"assistant_message\"]}",
+          "output_map": {
+            "assistant_message": "Assistant.response"
+          }
+        },
+        "coordinates": {
+          "x": 700,
+          "y": 180
+        }
+      }
+    ],
+    "links": [
+      {
+        "source_id": "input_node",
+        "target_id": "Assistant"
+      },
+      {
+        "source_id": "Assistant",
+        "target_id": "output_node"
+      }
+    ]
+  }
+}

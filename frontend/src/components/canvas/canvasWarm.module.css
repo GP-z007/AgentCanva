@@ -1,0 +1,332 @@
+/**
+ * Warm live-execution canvas — scoped under [data-acanva-canvas-root].
+ * Overrides Apple-blue / white globals for this pane only.
+ */
+
+.root {
+    --ac-canvas: #f5f3ec;
+    --ac-canvas-dot: #ddd7c9;
+    --ac-elevated: #ffffff;
+    --ac-border: #e5e0d5;
+    --ac-ink: #1a1915;
+    --ac-muted: #6b675e;
+    --ac-accent: #d97757;
+    --ac-accent-hover: #c46445;
+    --ac-accent-tint: #f7ebe6;
+    --ac-success: #2e7d5b;
+    --ac-success-tint: #eaf3ee;
+    --ac-danger: #b83a2d;
+    --ac-stone: #8c877b;
+    --ac-stone-tint: #f0eee6;
+    --ac-radius: 8px;
+    --ac-shadow-soft: 0 1px 3px rgba(26, 25, 21, 0.05);
+    --ac-font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --ac-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    position: relative;
+    height: 100%;
+    width: 100%;
+    background: var(--ac-canvas);
+    color: var(--ac-ink);
+    font-family: var(--ac-font-ui);
+}
+
+/* Canvas surface + dots */
+.root :global(.react-flow),
+.root :global(.react-flow__viewport),
+.root :global(.react-flow__renderer),
+.root :global(.react-flow__pane),
+.root :global(.react-flow__background) {
+    background: var(--ac-canvas) !important;
+}
+
+.root :global(.react-flow__background-pattern.dots circle),
+.root :global(.react-flow__background pattern circle) {
+    fill: var(--ac-canvas-dot) !important;
+}
+
+/* Edges: let path use --ac-edge-stroke from CustomEdge */
+.root :global(.react-flow__edge-path),
+.root :global(.react-flow__connection-path) {
+    stroke: var(--ac-edge-stroke, #c4bdb0) !important;
+}
+
+.root :global(.react-flow__edge-path.ac-edge--running) {
+    stroke: var(--ac-accent) !important;
+    stroke-dasharray: 7 5 !important;
+    animation:
+        acWarmEdgeDash 0.9s linear infinite,
+        acWarmEdgePulse 1.2s ease-in-out infinite;
+}
+
+.root :global(.react-flow__edge-path.ac-edge--completed) {
+    stroke: #2e7d5b !important;
+    stroke-dasharray: none !important;
+}
+
+.root :global(.react-flow__edge-path.ac-edge--failed) {
+    stroke: var(--ac-danger) !important;
+    stroke-dasharray: none !important;
+}
+
+@keyframes acWarmEdgeDash {
+    to {
+        stroke-dashoffset: -24;
+    }
+}
+
+@keyframes acWarmEdgePulse {
+    0%,
+    100% {
+        opacity: 1;
+        stroke-width: 2.5;
+    }
+    50% {
+        opacity: 0.55;
+        stroke-width: 3.5;
+    }
+}
+
+/* New nodes: scale 0.92 → 1 — overflow visible so type ring + handles aren't clipped */
+.root :global(.react-flow__node) {
+    animation: acWarmNodeEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+    overflow: visible !important;
+}
+
+.root :global(.react-flow__node.dragging),
+.root :global(.react-flow__node.resizing) {
+    transition: none !important;
+}
+
+@keyframes acWarmNodeEnter {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes acWarmNodeBreath {
+    0%,
+    100% {
+        box-shadow:
+            0 0 0 2px rgba(217, 119, 87, 0.28),
+            0 2px 8px rgba(26, 25, 21, 0.06) !important;
+    }
+    50% {
+        box-shadow:
+            0 0 0 6px rgba(217, 119, 87, 0.12),
+            0 4px 16px rgba(217, 119, 87, 0.18) !important;
+    }
+}
+
+/* Warm white node cards — type ring via --node-type-ring (outside card) */
+.root :global(.base-node),
+.root :global(.react-flow__node .base-node),
+.root :global(.react-flow__node .base-node[data-slot='base']) {
+    background: var(--ac-elevated) !important;
+    background-color: var(--ac-elevated) !important;
+    border-color: var(--ac-border) !important;
+    border-radius: var(--ac-radius) !important;
+    color: var(--ac-ink) !important;
+    box-shadow: var(--ac-shadow-soft) !important;
+    outline: 1.5px solid var(--node-type-ring, transparent) !important;
+    outline-offset: 3px !important;
+    /* Never clip connection handles that sit outside the card edge */
+    overflow: visible !important;
+    transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        outline-color 180ms ease !important;
+}
+
+/* Collapsed cards shrink to header height */
+.root :global(.base-node[data-collapsed='true']),
+.root :global(.react-flow__node .base-node[data-collapsed='true']) {
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+}
+
+.root :global(.react-flow__node.selected .base-node),
+.root :global(.react-flow__node.selected .base-node[data-slot='base']),
+.root :global(.react-flow__node:focus .base-node) {
+    border-color: var(--ac-accent) !important;
+}
+
+/* Status borders + terracotta breath on RUNNING; forest on COMPLETED */
+.root :global(.base-node[data-status='RUNNING']),
+.root :global(.base-node[data-status='running']),
+.root :global(.react-flow__node[data-status='RUNNING'] .base-node),
+.root :global(.react-flow__node[data-status='running'] .base-node) {
+    border-color: var(--ac-accent) !important;
+    animation: acWarmNodeBreath 2s ease-in-out infinite;
+}
+
+.root :global(.base-node[data-status='COMPLETED']),
+.root :global(.base-node[data-status='completed']),
+.root :global(.react-flow__node[data-status='COMPLETED'] .base-node),
+.root :global(.react-flow__node[data-status='completed'] .base-node) {
+    border-color: #2e7d5b !important;
+}
+
+.root :global(.base-node[data-status='FAILED']),
+.root :global(.base-node[data-status='failed']),
+.root :global(.react-flow__node[data-status='FAILED'] .base-node),
+.root :global(.react-flow__node[data-status='failed'] .base-node) {
+    border-color: var(--ac-danger) !important;
+}
+
+.root :global([data-warm-node-card][data-status='COMPLETED']) {
+    border-color: #2e7d5b !important;
+}
+
+/* Live output preview — organic growth to 240px, then scroll inside the card */
+.root :global([data-live-output-preview]) {
+    max-height: 240px !important;
+    overflow-x: hidden;
+    overflow-y: auto !important;
+    scroll-behavior: smooth;
+    transition: max-height 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@supports (interpolate-size: allow-keywords) {
+    .root :global([data-warm-node-card]),
+    .root :global(.base-node) {
+        interpolate-size: allow-keywords;
+    }
+
+    .root :global([data-live-output-preview]) {
+        height: auto;
+        transition:
+            height 340ms cubic-bezier(0.22, 1, 0.36, 1),
+            max-height 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+}
+
+/* Palette / dropdown acronym chips only (canvas node badges removed) */
+.root :global(.node-acronym-tag) {
+    background: var(--ac-accent) !important;
+    color: #fff !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em;
+}
+
+.root :global(.react-flow__handle) {
+    width: 14px !important;
+    height: 14px !important;
+    min-width: 14px !important;
+    min-height: 14px !important;
+    background: var(--ac-stone) !important;
+    border: 2px solid var(--ac-elevated) !important;
+    box-shadow: 0 0 0 1px rgba(26, 25, 21, 0.18) !important;
+    pointer-events: all !important;
+    z-index: 1001 !important;
+}
+
+.root :global(.react-flow__handle:hover),
+.root :global(.react-flow__handle-connecting),
+.root :global(.react-flow__handle-valid) {
+    background: var(--ac-accent) !important;
+    box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.3) !important;
+}
+
+/* Invalid-connection banner — sits above the MiniMap (bottom-right) */
+.connectionError {
+    position: absolute;
+    right: 1rem;
+    bottom: calc(1rem + 84px + 0.5rem);
+    z-index: 12;
+    max-width: min(320px, calc(100% - 2rem));
+    padding: 0.625rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--ac-danger) 35%, var(--ac-border));
+    background: var(--ac-elevated);
+    color: var(--ac-danger);
+    box-shadow: var(--ac-shadow-soft);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.35;
+    pointer-events: none;
+    animation: acConnectionErrorIn 160ms ease-out;
+}
+
+@keyframes acConnectionErrorIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Chrome / minimap / operator */
+.root :global(.canvas-chrome),
+.root :global(.canvas-operator-bar),
+.root :global(.react-flow__controls),
+.root :global(.react-flow__controls-button),
+.root :global(.react-flow__minimap),
+.root :global(.canvas-minimap) {
+    background: var(--ac-elevated) !important;
+    border-color: var(--ac-border) !important;
+    color: var(--ac-ink) !important;
+    box-shadow: var(--ac-shadow-soft) !important;
+}
+
+.root :global(.react-flow__minimap-mask) {
+    fill: rgba(26, 25, 21, 0.08) !important;
+    stroke: var(--ac-accent) !important;
+}
+
+.root :global(.react-flow__minimap-node) {
+    fill: var(--ac-stone) !important;
+    stroke: var(--ac-ink) !important;
+}
+
+.alert {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 50;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .root :global(.react-flow__node) {
+        animation: none;
+        opacity: 1;
+        transform: none;
+        transition: none !important;
+        will-change: auto;
+    }
+
+    .root :global(.base-node),
+    .root :global(.react-flow__node .base-node),
+    .root :global(.react-flow__node .base-node[data-slot='base']),
+    .root :global([data-live-output-preview]) {
+        transition: none !important;
+        scroll-behavior: auto;
+    }
+
+    .root :global(.base-node[data-status='RUNNING']),
+    .root :global(.base-node[data-status='running']),
+    .root :global(.react-flow__node[data-status='RUNNING'] .base-node),
+    .root :global(.react-flow__node[data-status='running'] .base-node) {
+        animation: none;
+        box-shadow:
+            0 0 0 3px rgba(217, 119, 87, 0.22),
+            0 2px 8px rgba(26, 25, 21, 0.06) !important;
+    }
+
+    .root :global(.react-flow__edge-path.ac-edge--running) {
+        animation: none;
+        opacity: 1;
+        stroke-width: 2.5 !important;
+    }
+}

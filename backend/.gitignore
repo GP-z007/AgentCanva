@@ -1,0 +1,12 @@
+# ignore the test database file
+test.db
+/app/integrations/google/token.json
+data/
+/secure_tokens/
+/.bolt-app-installation/
+acanva/openapi_specs/
+.venv/
+
+.env
+.env.*
+!.env.example

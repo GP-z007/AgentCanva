@@ -1,0 +1,282 @@
+/* AgentCanva node inspector — warm Claude-like tokens (--ac-*)
+   Motion: framer-motion owns slide (260ms) + crossfade; CSS owns static chrome. */
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(26, 25, 21, 0.18);
+    border: none;
+    padding: 0;
+    cursor: default;
+}
+
+.panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    width: min(420px, 100vw);
+    background: var(--ac-elevated, #ffffff);
+    border-left: var(--ac-border-width, 1px) solid var(--ac-border, #e5e0d5);
+    box-shadow: -8px 0 32px rgba(26, 25, 21, 0.08);
+    font-family: var(--ac-font-ui, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+    color: var(--ac-ink, #1a1915);
+    will-change: transform;
+}
+
+.crossfade {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+.header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px 14px;
+    border-bottom: var(--ac-border-width, 1px) solid var(--ac-border, #e5e0d5);
+    background: var(--ac-page, #faf9f5);
+}
+
+.headerMeta {
+    min-width: 0;
+    flex: 1;
+}
+
+.eyebrow {
+    margin: 0 0 4px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ac-muted-soft, #8c877b);
+}
+
+.title {
+    margin: 0;
+    font-family: var(--ac-font-display, 'Newsreader', Georgia, serif);
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--ac-ink, #1a1915);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.subtitle {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--ac-muted, #6b675e);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.closeBtn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin-top: 2px;
+    border-radius: var(--ac-radius, 8px);
+    border: var(--ac-border-width, 1px) solid var(--ac-border, #e5e0d5);
+    background: var(--ac-elevated, #ffffff);
+    color: var(--ac-muted, #6b675e);
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.closeBtn:hover {
+    background: var(--ac-surface, #f0eee6);
+    border-color: var(--ac-border-hover, #d4cec1);
+    color: var(--ac-ink, #1a1915);
+}
+
+.body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    background: var(--ac-elevated, #ffffff);
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sectionHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.label {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ac-muted, #6b675e);
+}
+
+.latency {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ac-accent-tint, #f7ebe6);
+    color: var(--ac-accent, #d97757);
+    font-family: var(--ac-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.latencyMuted {
+    background: var(--ac-surface, #f0eee6);
+    color: var(--ac-muted-soft, #8c877b);
+}
+
+.prompt {
+    width: 100%;
+    min-height: 120px;
+    resize: vertical;
+    padding: 12px 14px;
+    border-radius: var(--ac-radius, 8px);
+    border: var(--ac-border-width, 1px) solid var(--ac-border, #e5e0d5);
+    background: var(--ac-page, #faf9f5);
+    color: var(--ac-ink, #1a1915);
+    font-family: var(--ac-font-ui, 'Inter', sans-serif);
+    font-size: 13px;
+    line-height: 1.5;
+    outline: none;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.prompt:focus {
+    border-color: var(--ac-accent, #d97757);
+    box-shadow: 0 0 0 3px var(--ac-accent-tint, #f7ebe6);
+}
+
+.prompt:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.modelRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.modelPill {
+    appearance: none;
+    border: var(--ac-border-width, 1px) solid var(--ac-border, #e5e0d5);
+    background: var(--ac-page, #faf9f5);
+    color: var(--ac-muted, #6b675e);
+    border-radius: var(--ac-radius, 8px);
+    padding: 7px 12px;
+    font-family: var(--ac-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.modelPill:hover:not(:disabled) {
+    border-color: var(--ac-border-hover, #d4cec1);
+    color: var(--ac-ink, #1a1915);
+}
+
+.modelPillActive {
+    background: var(--ac-accent-tint, #f7ebe6);
+    border-color: var(--ac-accent, #d97757);
+    color: var(--ac-accent-hover, #c46445);
+}
+
+.modelPill:disabled {
+    cursor: default;
+    opacity: 0.85;
+}
+
+.tabs {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: var(--ac-radius, 8px);
+    background: var(--ac-surface, #f0eee6);
+    border: var(--ac-border-width, 1px) solid var(--ac-border, #e5e0d5);
+}
+
+.tab {
+    flex: 1;
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ac-muted, #6b675e);
+    border-radius: calc(var(--ac-radius, 8px) - 2px);
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+.tabActive {
+    background: var(--ac-elevated, #ffffff);
+    color: var(--ac-ink, #1a1915);
+    box-shadow: var(--ac-shadow-soft, 0 1px 3px rgba(26, 25, 21, 0.05));
+}
+
+.jsonPane {
+    margin: 0;
+    min-height: 180px;
+    max-height: 320px;
+    overflow: auto;
+    padding: 12px 14px;
+    border-radius: var(--ac-radius, 8px);
+    border: var(--ac-border-width, 1px) solid var(--ac-border, #e5e0d5);
+    background: var(--ac-canvas, #f5f3ec);
+    color: var(--ac-ink, #1a1915);
+    font-family: var(--ac-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: 12px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--ac-muted, #6b675e);
+    font-size: 13px;
+}
+
+@media (max-width: 480px) {
+    .panel {
+        width: 100vw;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .closeBtn,
+    .prompt,
+    .modelPill,
+    .tab {
+        transition: none;
+    }
+}

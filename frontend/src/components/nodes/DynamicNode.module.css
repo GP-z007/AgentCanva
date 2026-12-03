@@ -1,0 +1,181 @@
+/* Node Wrapper */
+.nodeWrapper {
+    position: relative;
+    width: 100%;
+    min-height: 20px;
+    min-width: 300px;
+    overflow: visible;
+}
+
+/* Handles Wrapper */
+.handlesWrapper {
+    display: flex;
+    width: 100%;
+    overflow: visible;
+}
+
+/* Handles Columns */
+.handlesColumn {
+    width: 50%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+    gap: 0.25rem;
+}
+
+.handlesColumnCollapsed {
+    min-height: 0;
+}
+
+.inputHandlesColumn {
+    align-items: flex-start;
+}
+
+.outputHandlesColumn {
+    align-items: flex-end;
+}
+
+/* Handle Row */
+.handleRow {
+    display: flex;
+    align-items: center;
+    overflow: visible;
+    white-space: nowrap;
+    margin-bottom: 0.625rem;
+    min-height: 1.75rem;
+    padding: 0.125rem 0;
+}
+
+.handleRowCollapsed {
+    margin-bottom: 0;
+    min-height: 0;
+    padding: 0;
+    height: 0;
+    position: relative;
+}
+
+/* Handle Cell */
+.handleCell {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+    padding: 0.25rem;
+    position: relative;
+    overflow: visible;
+    pointer-events: auto;
+}
+
+.inputHandleCell {
+    margin-right: 0.625rem;
+}
+
+.outputHandleCell {
+    margin-left: 0.625rem;
+}
+
+/* Handle Label Cell */
+.handleLabelCell {
+    display: flex;
+    align-items: center;
+}
+
+.inputHandlesColumn .handleLabelCell {
+    margin-left: 0.5rem;
+}
+
+.outputHandlesColumn .handleLabelCell {
+    margin-right: 0.5rem;
+}
+
+/* Handle Label — Inter UI, medium (coherent with BaseNode titles) */
+.handleLabel {
+    font-family: var(--ac-font-ui, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    color: var(--ac-ink, #1a1915);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    display: block;
+    z-index: 1000;
+}
+
+/* Handle — larger, higher contrast grab targets; sit outside the card edge */
+.handle {
+    width: 0.875rem !important;
+    height: 0.875rem !important;
+    min-width: 0.875rem !important;
+    min-height: 0.875rem !important;
+    background: var(--ac-stone, #8c877b) !important;
+    border: 2px solid var(--ac-elevated, #ffffff) !important;
+    box-shadow: 0 0 0 1px rgba(26, 25, 21, 0.18) !important;
+    position: relative !important;
+    z-index: 1001 !important;
+    top: auto !important;
+    cursor: crosshair;
+    pointer-events: all !important;
+}
+
+.handle::before {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    border-radius: 9999px;
+}
+
+.handle:hover {
+    background: var(--ac-accent, #d97757) !important;
+    box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.28) !important;
+}
+
+/* Left and Right Handles — half outside the node edge */
+.handleLeft {
+    left: 0 !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+}
+
+.handleRight {
+    right: 0 !important;
+    left: auto !important;
+    transform: translateX(50%) !important;
+}
+
+/* Collapsed Handles — vertically centered, outside edges */
+.collapsedHandleInput {
+    position: absolute !important;
+    top: 50% !important;
+    left: 0 !important;
+    right: auto !important;
+    transform: translate(-50%, -50%) !important;
+}
+
+.collapsedHandleOutput {
+    position: absolute !important;
+    top: 50% !important;
+    right: 0 !important;
+    left: auto !important;
+    transform: translate(50%, -50%) !important;
+}
+
+/* Dynamic Node Wrapper */
+.dynamicNodeWrapper {
+    position: relative;
+    overflow: visible;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dynamicNodeWrapperCollapsed {
+    min-width: 0;
+}
+
+/* Adjustments for Conditional Node */
+.RouterNode {
+    background-color: #e0f7fa;
+}

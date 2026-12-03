@@ -1,0 +1,44 @@
+# AgentCanva FastAPI backend — Render Blueprint
+#
+# Quick path: SQLite on the web service (fine for demos; data is ephemeral
+# unless you attach a disk). For production, switch startCommand to
+# `acanva serve` (no --sqlite) and set POSTGRES_* (Neon/Supabase/Render PG).
+
+services:
+  - type: web
+    name: agentcanva-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    # click<8.2: typer 0.9 breaks on Click 8.2+ ("Secondary flag is not valid...")
+    buildCommand: pip install -e . 'click<8.2'
+    # Prefer env-based SQLite so start does not depend on the --sqlite CLI flag.
+    startCommand: SQLITE_OVERRIDE_DATABASE_URL=sqlite:///./acanva.db ACANVA_HOST=0.0.0.0 ACANVA_PORT=$PORT python -c "from acanva.cli.utils import load_environment, run_migrations; import os, uvicorn; load_environment(); run_migrations(); uvicorn.run('acanva.api.main:app', host=os.environ.get('ACANVA_HOST','0.0.0.0'), port=int(os.environ['PORT']))"
+    healthCheckPath: /api/templates/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DISABLE_ANONYMOUS_TELEMETRY
+        value: "true"
+      - key: SQLITE_OVERRIDE_DATABASE_URL
+        value: "sqlite:///./acanva.db"
+      # Comma-separated Vercel origin(s), e.g. https://your-app.vercel.app
+      - key: CORS_ORIGINS
+        value: "https://agentcanva.vercel.app"
+      # Optional shared Gemini fallback — NOT required for BYOK (client sends X-Gemini-Api-Key)
+      # - key: GEMINI_API_KEY
+      #   sync: false
+      # Optional shared OpenAI fallback for embeddings/RAG — NOT required for BYOK (X-OpenAI-Api-Key)
+      # - key: OPENAI_API_KEY
+      #   sync: false
+      # Production Postgres (when you drop --sqlite from startCommand):
+      # - key: POSTGRES_USER
+      #   sync: false
+      # - key: POSTGRES_PASSWORD
+      #   sync: false
+      # - key: POSTGRES_HOST
+      #   sync: false
+      # - key: POSTGRES_PORT
+      #   value: "5432"
+      # - key: POSTGRES_DB
+      #   sync: false

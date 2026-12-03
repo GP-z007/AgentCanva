@@ -1,0 +1,157 @@
+{
+  "name": "Gemini Research Assistant",
+  "metadata": {
+    "name": "Gemini Research Assistant",
+    "description": "Gemini research flow: outline key questions, draft findings, then polish a brief answer.",
+    "features": [
+      "Gemini 2.5 Flash",
+      "Outline \u2192 Draft \u2192 Polish",
+      "Structured research brief"
+    ]
+  },
+  "definition": {
+    "spur_type": "chatbot",
+    "test_inputs": [],
+    "nodes": [
+      {
+        "id": "input_node",
+        "title": "input_node",
+        "node_type": "InputNode",
+        "config": {
+          "enforce_schema": false,
+          "output_schema": {
+            "user_message": "string",
+            "session_id": "string",
+            "message_history": "List[Dict[str, str]]",
+            "attachments": "List[Dict[str, str]]"
+          },
+          "output_json_schema": "{\"type\": \"object\", \"properties\": {\"user_message\": {\"type\": \"string\"}, \"session_id\": {\"type\": \"string\"}, \"message_history\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"role\": {\"type\": \"string\"}, \"content\": {\"type\": \"string\"}}}}, \"attachments\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}, \"mime_type\": {\"type\": \"string\"}, \"data_url\": {\"type\": \"string\"}}}}}, \"required\": [\"user_message\", \"session_id\"]}"
+        },
+        "coordinates": {
+          "x": 40,
+          "y": 180
+        }
+      },
+      {
+        "id": "Outline",
+        "title": "Outline",
+        "node_type": "SingleLLMCallNode",
+        "config": {
+          "title": "Outline",
+          "output_schema": {
+            "outline": "string"
+          },
+          "output_json_schema": "{\"type\": \"object\", \"properties\": {\"outline\": {\"type\": \"string\"}}, \"required\": [\"outline\"]}",
+          "llm_info": {
+            "model": "gemini/gemini-2.5-flash",
+            "max_tokens": 8192,
+            "temperature": 0.4,
+            "top_p": 0.9
+          },
+          "system_message": "You are a research planner. Given the user question, produce a short outline of sub-questions and what a good answer should cover. Respond with JSON field outline only.",
+          "user_message": "{{input_node.user_message}}",
+          "few_shot_examples": null,
+          "message_history": "{{input_node.message_history}}"
+        },
+        "coordinates": {
+          "x": 320,
+          "y": 160
+        }
+      },
+      {
+        "id": "Draft",
+        "title": "Draft",
+        "node_type": "SingleLLMCallNode",
+        "config": {
+          "title": "Draft",
+          "output_schema": {
+            "draft": "string"
+          },
+          "output_json_schema": "{\"type\": \"object\", \"properties\": {\"draft\": {\"type\": \"string\"}}, \"required\": [\"draft\"]}",
+          "llm_info": {
+            "model": "gemini/gemini-2.5-flash",
+            "max_tokens": 8192,
+            "temperature": 0.4,
+            "top_p": 0.9
+          },
+          "system_message": "You are a research writer. Using the outline and user question, draft a factual, well-structured answer. Respond with JSON field draft only.",
+          "user_message": "Question:\n{{input_node.user_message}}\n\nOutline:\n{{Outline.outline}}",
+          "few_shot_examples": null
+        },
+        "coordinates": {
+          "x": 620,
+          "y": 160
+        }
+      },
+      {
+        "id": "Polish",
+        "title": "Polish",
+        "node_type": "SingleLLMCallNode",
+        "config": {
+          "title": "Polish",
+          "output_schema": {
+            "response": "string"
+          },
+          "output_json_schema": "{\"type\": \"object\", \"properties\": {\"response\": {\"type\": \"string\"}}, \"required\": [\"response\"]}",
+          "llm_info": {
+            "model": "gemini/gemini-2.5-flash",
+            "max_tokens": 8192,
+            "temperature": 0.4,
+            "top_p": 0.9
+          },
+          "system_message": "You are an editor. Polish the draft into a clear final brief for the user. Keep citations/assumptions explicit when used. Respond with JSON field response only.",
+          "user_message": "Question:\n{{input_node.user_message}}\n\nDraft:\n{{Draft.draft}}",
+          "few_shot_examples": null
+        },
+        "coordinates": {
+          "x": 920,
+          "y": 160
+        }
+      },
+      {
+        "id": "output_node",
+        "title": "output_node",
+        "node_type": "OutputNode",
+        "config": {
+          "output_schema": {
+            "assistant_message": "string"
+          },
+          "output_json_schema": "{\"type\": \"object\", \"properties\": {\"assistant_message\": {\"type\": \"string\"}}, \"required\": [\"assistant_message\"]}",
+          "output_map": {
+            "assistant_message": "Polish.response"
+          }
+        },
+        "coordinates": {
+          "x": 1220,
+          "y": 180
+        }
+      }
+    ],
+    "links": [
+      {
+        "source_id": "input_node",
+        "target_id": "Outline"
+      },
+      {
+        "source_id": "Outline",
+        "target_id": "Draft"
+      },
+      {
+        "source_id": "input_node",
+        "target_id": "Draft"
+      },
+      {
+        "source_id": "Draft",
+        "target_id": "Polish"
+      },
+      {
+        "source_id": "input_node",
+        "target_id": "Polish"
+      },
+      {
+        "source_id": "Polish",
+        "target_id": "output_node"
+      }
+    ]
+  }
+}

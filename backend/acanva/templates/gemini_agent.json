@@ -1,0 +1,152 @@
+{
+  "name": "Gemini Agent",
+  "metadata": {
+    "name": "Gemini Agent",
+    "description": "Chat-driven Gemini agent: plan, optional Python tool step, then synthesize a final answer.",
+    "features": [
+      "Gemini 2.5 Flash",
+      "Planner + Critic",
+      "Python tool step",
+      "Multimodal-ready"
+    ]
+  },
+  "definition": {
+    "spur_type": "chatbot",
+    "test_inputs": [],
+    "nodes": [
+      {
+        "id": "input_node",
+        "title": "input_node",
+        "node_type": "InputNode",
+        "config": {
+          "enforce_schema": false,
+          "output_schema": {
+            "user_message": "string",
+            "session_id": "string",
+            "message_history": "List[Dict[str, str]]",
+            "attachments": "List[Dict[str, str]]"
+          },
+          "output_json_schema": "{\"type\": \"object\", \"properties\": {\"user_message\": {\"type\": \"string\"}, \"session_id\": {\"type\": \"string\"}, \"message_history\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"role\": {\"type\": \"string\"}, \"content\": {\"type\": \"string\"}}}}, \"attachments\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}, \"mime_type\": {\"type\": \"string\"}, \"data_url\": {\"type\": \"string\"}}}}}, \"required\": [\"user_message\", \"session_id\"]}"
+        },
+        "coordinates": {
+          "x": 40,
+          "y": 180
+        }
+      },
+      {
+        "id": "Planner",
+        "title": "Planner",
+        "node_type": "SingleLLMCallNode",
+        "config": {
+          "title": "Planner",
+          "output_schema": {
+            "plan": "string",
+            "python_snippet": "string"
+          },
+          "output_json_schema": "{\"type\": \"object\", \"properties\": {\"plan\": {\"type\": \"string\"}, \"python_snippet\": {\"type\": \"string\"}}, \"required\": [\"plan\", \"python_snippet\"]}",
+          "llm_info": {
+            "model": "gemini/gemini-2.5-flash",
+            "max_tokens": 8192,
+            "temperature": 0.4,
+            "top_p": 0.9
+          },
+          "system_message": "You are the Planner for a Gemini agent. Break the user request into clear steps. If a short Python snippet would help (math, parsing, formatting), put it in python_snippet; otherwise set python_snippet to an empty string. Respond with JSON fields plan and python_snippet only.",
+          "user_message": "{{input_node.user_message}}",
+          "few_shot_examples": null,
+          "message_history": "{{input_node.message_history}}",
+          "url_variables": null
+        },
+        "coordinates": {
+          "x": 320,
+          "y": 160
+        }
+      },
+      {
+        "id": "ToolRunner",
+        "title": "ToolRunner",
+        "node_type": "PythonFuncNode",
+        "config": {
+          "title": "ToolRunner",
+          "output_schema": {
+            "result": "string"
+          },
+          "output_json_schema": "{\"type\": \"object\", \"properties\": {\"result\": {\"type\": \"string\"}}, \"required\": [\"result\"]}",
+          "code": "data = input_model.model_dump() if hasattr(input_model, \"model_dump\") else dict(input_model)\nplan = str(data.get(\"plan\", \"\") or \"\")\nsnippet = str(data.get(\"python_snippet\", \"\") or \"\").strip()\nresult_parts = []\nif plan:\n    result_parts.append(f\"Plan:\\n{plan}\")\nif snippet:\n    try:\n        if all(c.isalnum() or c in \" +-*/()._=\" for c in snippet) and len(snippet) < 200:\n            value = eval(snippet, {\"__builtins__\": {}}, {})\n            result_parts.append(f\"Snippet result: {value}\")\n        else:\n            result_parts.append(f\"Snippet noted ({len(snippet)} chars); skipped unsafe eval.\")\n    except Exception as exc:\n        result_parts.append(f\"Snippet error: {exc}\")\nelse:\n    result_parts.append(\"No Python snippet; continuing with plan only.\")\nreturn {\"result\": \"\\n\\n\".join(result_parts)}"
+        },
+        "coordinates": {
+          "x": 620,
+          "y": 160
+        }
+      },
+      {
+        "id": "Critic",
+        "title": "Critic",
+        "node_type": "SingleLLMCallNode",
+        "config": {
+          "title": "Critic",
+          "output_schema": {
+            "response": "string"
+          },
+          "output_json_schema": "{\"type\": \"object\", \"properties\": {\"response\": {\"type\": \"string\"}}, \"required\": [\"response\"]}",
+          "llm_info": {
+            "model": "gemini/gemini-2.5-flash",
+            "max_tokens": 8192,
+            "temperature": 0.4,
+            "top_p": 0.9
+          },
+          "system_message": "You are the Critic & Synthesizer. Using the user request, the plan, and the tool result, produce a clear final answer for the user. Be concise and actionable. Respond with JSON field response only.",
+          "user_message": "User request:\n{{input_node.user_message}}\n\nPlan:\n{{Planner.plan}}\n\nTool result:\n{{ToolRunner.result}}",
+          "few_shot_examples": null
+        },
+        "coordinates": {
+          "x": 920,
+          "y": 160
+        }
+      },
+      {
+        "id": "output_node",
+        "title": "output_node",
+        "node_type": "OutputNode",
+        "config": {
+          "output_schema": {
+            "assistant_message": "string"
+          },
+          "output_json_schema": "{\"type\": \"object\", \"properties\": {\"assistant_message\": {\"type\": \"string\"}}, \"required\": [\"assistant_message\"]}",
+          "output_map": {
+            "assistant_message": "Critic.response"
+          }
+        },
+        "coordinates": {
+          "x": 1220,
+          "y": 180
+        }
+      }
+    ],
+    "links": [
+      {
+        "source_id": "input_node",
+        "target_id": "Planner"
+      },
+      {
+        "source_id": "Planner",
+        "target_id": "ToolRunner"
+      },
+      {
+        "source_id": "ToolRunner",
+        "target_id": "Critic"
+      },
+      {
+        "source_id": "input_node",
+        "target_id": "Critic"
+      },
+      {
+        "source_id": "Planner",
+        "target_id": "Critic"
+      },
+      {
+        "source_id": "Critic",
+        "target_id": "output_node"
+      }
+    ]
+  }
+}

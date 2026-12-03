@@ -1,0 +1,557 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root,
+    .light,
+    .dark {
+        /* Bridge legacy shadcn-style names → warm --ac-* (hex via tokens.css) */
+        --background: var(--ac-page);
+        --foreground: var(--ac-ink);
+        --card: var(--ac-surface);
+        --card-foreground: var(--ac-ink);
+        --popover: var(--ac-elevated);
+        --popover-foreground: var(--ac-ink);
+        --primary: var(--ac-accent);
+        --primary-foreground: var(--ac-elevated);
+        --secondary: var(--ac-surface);
+        --secondary-foreground: var(--ac-ink);
+        --muted: var(--ac-surface);
+        --muted-foreground: var(--ac-muted);
+        --accent: var(--ac-accent);
+        --accent-foreground: var(--ac-elevated);
+        --destructive: var(--ac-danger);
+        --destructive-foreground: var(--ac-elevated);
+        --border: var(--ac-border);
+        --input: var(--ac-border);
+        --ring: var(--ac-accent);
+        --chart-1: var(--ac-accent);
+        --chart-2: var(--ac-success);
+        --chart-3: var(--ac-danger);
+        --chart-4: var(--ac-muted);
+        --chart-5: var(--ac-border);
+        --radius: var(--ac-radius);
+        --radius-sm: calc(var(--ac-radius) - 4px);
+        --radius-lg: var(--ac-radius);
+
+        /* Legacy --acanva-* aliases → warm tokens (Phase 1 bridge; no Apple-blue) */
+        --acanva-bg: var(--ac-page);
+        --acanva-surface: var(--ac-surface);
+        --acanva-surface-elevated: var(--ac-elevated);
+        --acanva-border: var(--ac-border);
+        --acanva-border-inner: var(--ac-border);
+        --acanva-border-hover: var(--ac-border-hover);
+        --acanva-border-active: var(--ac-accent);
+        --acanva-accent: var(--ac-accent);
+        --acanva-accent-hover: var(--ac-accent-hover);
+        --acanva-success: var(--ac-success);
+        --acanva-danger: var(--ac-danger);
+        --acanva-text: var(--ac-ink);
+        --acanva-text-body: var(--ac-ink);
+        --acanva-text-muted: var(--ac-muted);
+        --acanva-text-subtle: var(--ac-muted-soft);
+        --acanva-grid: var(--ac-canvas-dot);
+        --acanva-glass: var(--ac-header-bg);
+        --acanva-nav: var(--ac-header-bg);
+        --acanva-font: var(--ac-font-ui);
+        --acanva-font-mono: var(--ac-font-mono);
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    html {
+        color-scheme: light;
+        background: var(--ac-page);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    html,
+    body,
+    #__next {
+        min-height: 100%;
+        background: var(--ac-page);
+        color: var(--ac-ink);
+        font-family: var(--ac-font-ui);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        letter-spacing: -0.01em;
+        line-height: 1.55;
+        font-weight: 400;
+    }
+
+    body {
+        @apply text-foreground;
+        background: var(--ac-page);
+        color: var(--ac-ink);
+        overflow-x: hidden;
+    }
+
+    /*
+     * Workspace / editor shell lock (toggled from _app via .ac-shell-lock).
+     * Outer document never scrolls — only chat list + inspector body scroll.
+     */
+    html.ac-shell-lock,
+    html.ac-shell-lock body,
+    html.ac-shell-lock #__next {
+        height: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
+    }
+
+    html.ac-shell-lock #__next,
+    html.ac-shell-lock #__next > .App {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        color: var(--ac-ink);
+        font-family: var(--ac-font-display);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+    }
+
+    button,
+    label,
+    [role='button'] {
+        font-weight: 500;
+    }
+
+    code,
+    kbd,
+    pre,
+    samp {
+        font-family: var(--ac-font-mono);
+    }
+}
+
+/* Warm light scrollbars */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ac-border-hover) var(--ac-surface);
+}
+
+*::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+    background: var(--ac-surface);
+}
+
+*::-webkit-scrollbar-thumb {
+    background: var(--ac-border-hover);
+    border-radius: 4px;
+    border: 2px solid var(--ac-surface);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: var(--ac-muted-soft);
+}
+
+/* Primary / secondary button utilities */
+.acanva-btn-primary {
+    background: var(--ac-accent) !important;
+    color: var(--ac-elevated) !important;
+    border: 1px solid var(--ac-accent) !important;
+    border-radius: var(--ac-radius) !important;
+    font-weight: 500;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.acanva-btn-primary:hover {
+    background: var(--ac-accent-hover) !important;
+    border-color: var(--ac-accent-hover) !important;
+}
+
+.acanva-btn-secondary {
+    background: var(--ac-surface) !important;
+    border: 1px solid var(--ac-border) !important;
+    color: var(--ac-ink) !important;
+    border-radius: var(--ac-radius) !important;
+    font-weight: 500;
+    transition: background 0.2s ease;
+}
+
+.acanva-btn-secondary:hover {
+    background: var(--ac-canvas) !important;
+}
+
+/* React Flow — warm page base #FAF9F5; always fill parent */
+.react-flow,
+.react-flow__viewport,
+.react-flow__renderer,
+.react-flow__pane {
+    background: var(--ac-page) !important;
+}
+
+.react-flow {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 200px !important;
+}
+
+.react-flow__background {
+    background: var(--ac-page) !important;
+}
+
+.react-flow__background pattern circle,
+.react-flow__background-pattern.dots circle {
+    fill: var(--ac-canvas-dot) !important;
+}
+
+.react-flow__background-pattern.lines line,
+.react-flow__background-pattern.cross path {
+    stroke: var(--ac-canvas-dot) !important;
+}
+
+.react-flow__node .base-node,
+.react-flow__node .base-node[data-slot='base'],
+.react-flow__controls,
+.react-flow__controls-button,
+.react-flow__minimap,
+.react-flow__panel,
+.canvas-chrome,
+.canvas-chrome [data-slot='base'],
+.canvas-chrome [data-slot='content'],
+.canvas-chrome [data-slot='wrapper'] {
+    border-radius: var(--ac-radius) !important;
+}
+
+.react-flow__handle {
+    border-radius: 9999px !important;
+}
+
+.react-flow__controls,
+.react-flow__controls-button,
+.react-flow__minimap {
+    background: var(--ac-elevated) !important;
+    border: 1px solid var(--ac-border) !important;
+    color: var(--ac-ink) !important;
+    box-shadow: var(--ac-shadow-soft) !important;
+}
+
+.react-flow__minimap.canvas-minimap,
+.canvas-minimap.react-flow__minimap {
+    background: var(--ac-elevated) !important;
+    border: 1px solid var(--ac-border) !important;
+    box-shadow: var(--ac-shadow-soft) !important;
+}
+
+.react-flow__minimap-mask {
+    fill: rgba(26, 25, 21, 0.08) !important;
+    stroke: var(--ac-accent) !important;
+    stroke-width: 1.5px !important;
+}
+
+.react-flow__minimap-node {
+    fill: var(--ac-muted) !important;
+    stroke: var(--ac-ink) !important;
+    stroke-width: 1.5px !important;
+}
+
+.react-flow__edge-path {
+    stroke: var(--ac-accent) !important;
+}
+
+.react-flow__connection-path {
+    stroke: var(--ac-accent) !important;
+}
+
+.react-flow__node.selected .base-node,
+.react-flow__node:focus .base-node {
+    border-color: var(--ac-accent) !important;
+}
+
+.base-node,
+.react-flow__node .base-node,
+.react-flow__node .base-node[data-slot='base'] {
+    background: var(--ac-elevated);
+    background-color: var(--ac-elevated);
+    border-style: solid;
+    border-color: var(--ac-border);
+    border-width: var(--ac-border-width);
+    border-radius: var(--ac-radius);
+    color: var(--ac-ink);
+    box-shadow: var(--ac-shadow-soft);
+    outline: none;
+}
+
+.react-flow__node.selected .base-node,
+.react-flow__node.selected .base-node[data-slot='base'] {
+    border-color: var(--ac-accent) !important;
+}
+
+/* Brand mark — never show border / ring / shadow around /logo.png */
+img.acanva-logo,
+img[src='/logo.png'],
+img[src^='/logo.png'],
+img[src*='/logo/logo'],
+img[src*='logo.png'] {
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
+    background: transparent !important;
+}
+
+.acanva-logo-avatar,
+.acanva-logo-avatar [data-slot='base'],
+.acanva-logo-avatar [data-slot='img'],
+span.acanva-logo-avatar {
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+
+[data-slot='base'],
+[data-slot='content'],
+[data-slot='wrapper'],
+[data-slot='input-wrapper'],
+[data-slot='trigger'],
+[role='dialog'] {
+    border-radius: var(--ac-radius);
+}
+
+.acanva-prompt-shell {
+    background: var(--ac-elevated);
+    border: 1px solid var(--ac-border-composer);
+    border-radius: var(--ac-radius-composer);
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.acanva-prompt-shell:hover,
+.acanva-prompt-shell:focus-within {
+    border-color: var(--ac-border-hover);
+    background: var(--ac-elevated);
+}
+
+.acanva-prompt-shell textarea {
+    color: var(--ac-ink);
+    letter-spacing: -0.01em;
+}
+
+.acanva-prompt-shell [data-slot='input-wrapper'],
+.acanva-prompt-shell [data-slot='base'],
+.acanva-prompt-shell [data-slot='innerWrapper'] {
+    border-radius: var(--ac-radius-composer) !important;
+}
+
+.acanva-message-bubble,
+[data-message-bubble='true'] {
+    border-radius: var(--ac-radius) !important;
+}
+
+.acanva-resize-handle {
+    width: 1px;
+    flex-shrink: 0;
+    background: var(--ac-border);
+    cursor: col-resize;
+    position: relative;
+    z-index: 10;
+    transition: background 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.acanva-resize-handle:hover,
+.acanva-resize-handle:active {
+    background: var(--ac-accent);
+}
+
+.acanva-resize-handle::before {
+    content: '';
+    position: absolute;
+    inset: 0 -4px;
+}
+
+@keyframes acanva-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.acanva-spinner {
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid var(--ac-accent-tint);
+    border-top-color: var(--ac-accent);
+    border-radius: 50%;
+    animation: acanva-spin 0.7s linear infinite;
+    flex-shrink: 0;
+}
+
+.acanva-spinner--lg {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-width: 2.5px;
+}
+
+.acanva-spinner--xl {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-width: 3px;
+}
+
+[data-slot='spinner'],
+[data-slot='spinner'] svg,
+.heroui-spinner,
+span[aria-label='Loading'] svg circle,
+span[aria-label='Loading'] svg {
+    color: var(--ac-accent) !important;
+    stroke: var(--ac-accent) !important;
+}
+
+@media (max-width: 639px) {
+    /* Flex row: brand left + title flex-1 + menu right (no absolute center) */
+    #workflow-title {
+        min-width: 0;
+        max-width: none;
+        overflow: hidden;
+        flex: 1 1 0%;
+    }
+
+    #workflow-title [data-slot='input'],
+    #workflow-title input {
+        text-align: left;
+        text-overflow: ellipsis;
+    }
+
+    .canvas-operator-bar {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .canvas-operator-bar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .node-palette-panel[data-expanded='true'] {
+        box-shadow: var(--ac-shadow-soft);
+        border-radius: var(--ac-radius);
+    }
+
+    .node-sidebar-panel {
+        left: 0.5rem !important;
+        right: 0.5rem !important;
+        width: calc(100vw - 1rem) !important;
+        max-width: calc(100vw - 1rem) !important;
+        border-radius: var(--ac-radius);
+    }
+
+    .react-flow__minimap {
+        display: none !important;
+    }
+
+    .acanva-prompt-shell [data-slot='input-wrapper'],
+    .acanva-prompt-shell [data-slot='inner-wrapper'] {
+        min-height: 2.75rem;
+    }
+
+    [data-slot='menu'] {
+        max-height: calc(100dvh - 3rem);
+        overflow-y: auto;
+    }
+}
+
+/* ==========================================================================
+   AgentCanva Canvas Node & Edge Motion
+   ========================================================================== */
+
+@keyframes ac-node-enter {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes ac-node-running-glow {
+    0%,
+    100% {
+        box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.25), 0 2px 8px rgba(26, 25, 21, 0.06);
+    }
+    50% {
+        box-shadow: 0 0 0 5px rgba(217, 119, 87, 0.14), 0 4px 14px rgba(217, 119, 87, 0.16);
+    }
+}
+
+@keyframes ac-edge-dash {
+    to {
+        stroke-dashoffset: -24;
+    }
+}
+
+.react-flow__node {
+    animation: ac-node-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+/* Instant drag/resize — no lag from the slide-aside transition */
+.react-flow__node.dragging,
+.react-flow__node.resizing {
+    transition: none !important;
+}
+
+.react-flow__node[data-running='true'],
+.react-flow__node.running {
+    animation: ac-node-running-glow 2s ease-in-out infinite;
+    border-radius: var(--ac-radius);
+}
+
+.react-flow__edge.animated path,
+.react-flow__edge[data-running='true'] path {
+    stroke: var(--ac-accent, #d97757);
+    stroke-dasharray: 6 6;
+    animation: ac-edge-dash 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .react-flow__node,
+    .react-flow__node[data-running='true'],
+    .react-flow__node.running,
+    .react-flow__edge.animated path,
+    .react-flow__edge[data-running='true'] path,
+    .acanva-spinner {
+        animation: none !important;
+    }
+
+    .react-flow__node,
+    .react-flow__node.dragging,
+    .react-flow__node.resizing,
+    .acanva-btn-primary,
+    .acanva-btn-secondary,
+    .acanva-prompt-shell,
+    .acanva-resize-handle {
+        transition: none !important;
+    }
+
+    .react-flow__node {
+        will-change: auto;
+    }
+}
