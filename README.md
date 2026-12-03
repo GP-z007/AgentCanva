@@ -47,6 +47,36 @@ Paste your **Gemini** and/or **OpenAI embeddings** API keys in **Settings** (sto
 | `acanva serve` | Backend with Postgres from `.env` |
 | `acanva --help` | CLI help |
 
+## Screenshots
+
+UI captures from local AgentCanva (ordered by capture time):
+
+![Screenshot 1.15.36 AM](phtoes/Screenshot%202026-12-04%20at%201.15.36%E2%80%AFAM.png)
+
+![Screenshot 1.15.43 AM](phtoes/Screenshot%202026-12-04%20at%201.15.43%E2%80%AFAM.png)
+
+![Screenshot 1.16.01 AM](phtoes/Screenshot%202026-12-04%20at%201.16.01%E2%80%AFAM.png)
+
+![Screenshot 1.16.13 AM](phtoes/Screenshot%202026-12-04%20at%201.16.13%E2%80%AFAM.png)
+
+![Screenshot 1.16.21 AM](phtoes/Screenshot%202026-12-04%20at%201.16.21%E2%80%AFAM.png)
+
+![Screenshot 1.16.28 AM](phtoes/Screenshot%202026-12-04%20at%201.16.28%E2%80%AFAM.png)
+
+![Screenshot 1.16.37 AM](phtoes/Screenshot%202026-12-04%20at%201.16.37%E2%80%AFAM.png)
+
+![Screenshot 1.16.50 AM](phtoes/Screenshot%202026-12-04%20at%201.16.50%E2%80%AFAM.png)
+
+![Screenshot 1.18.17 AM](phtoes/Screenshot%202026-12-04%20at%201.18.17%E2%80%AFAM.png)
+
+![Screenshot 1.18.24 AM](phtoes/Screenshot%202026-12-04%20at%201.18.24%E2%80%AFAM.png)
+
+![Screenshot 1.18.44 AM](phtoes/Screenshot%202026-12-04%20at%201.18.44%E2%80%AFAM.png)
+
+![Screenshot 1.20.19 AM](phtoes/Screenshot%202026-12-04%20at%201.20.19%E2%80%AFAM.png)
+
+![Screenshot 1.23.15 AM](phtoes/Screenshot%202026-12-04%20at%201.23.15%E2%80%AFAM.png)
+
 ## Branding / logo
 
 Canonical brand assets live in [`logo/`](./logo/). The Next.js frontend serves them from `frontend/public/`.
